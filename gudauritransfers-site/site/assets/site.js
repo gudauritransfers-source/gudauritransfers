@@ -20,7 +20,7 @@ const DRAW={sedan:'sedan',minivan:'van',minivanv:'van',sprinter:'bus'};
 const routes=S.routes||{};
 // Price overrides (single place to change fares)
 const PRICE_FIX={'tbilisi-airport-to-gudauri':{std:{sedan:180,minivan:300,minivanv:330}}};
-for(const k in PRICE_FIX)if(routes[k])for(const t in PRICE_FIX[k])Object.assign(routes[k][t],PRICE_FIX[k][t]);let rk=S.route||Object.keys(routes)[0];let tier='vip';
+for(const k in PRICE_FIX)if(routes[k])for(const t in PRICE_FIX[k])Object.assign(routes[k][t],PRICE_FIX[k][t]);let rk=S.route||Object.keys(routes)[0];let tier='std';
 
 const carsEl=document.getElementById('cars');
 function renderCars(){
