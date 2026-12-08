@@ -12,12 +12,15 @@ function car(type,dark){
  return `<svg viewBox="0 0 520 230" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${body[1]}"/><stop offset=".45" stop-color="${body[0]}"/><stop offset="1" stop-color="${body[0]}"/></linearGradient></defs><ellipse cx="262" cy="${P.y+22}" rx="220" ry="10" fill="#000" opacity=".15"/><path d="${P.b}" fill="url(#${id})"/><path d="${P.w}" fill="#2a2f33"/><path d="${P.w}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M60 ${P.y-24} H440" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>${wh}</svg>`;
 }
 const CDN='https://cdn.jsdelivr.net/gh/gudauritransfers-source/gudauritransfers@main/cars/';
-const photo=k=>CDN+encodeURIComponent('WhatsApp Image 2026-12-05 at '+({'std-sedan':'21.48.34','std-minivan':'21.47.00','std-sprinter':'21.57.48','vip-sedan':'21.51.30','vip-minivan':'21.48.33 2','vip-sprinter':'21.48.33'}[k])+'.jpeg');
+const photo=k=>k==='std-minivanv'?'/img/fleet/mercedes-v-class-comfort.jpg':CDN+encodeURIComponent('WhatsApp Image 2026-12-05 at '+({'std-sedan':'21.48.34','std-minivan':'21.47.00','std-sprinter':'21.57.48','vip-sedan':'21.51.30','vip-minivan':'21.48.33 2','vip-sprinter':'21.48.33'}[k])+'.jpeg');
 const MODELS={
  vip:[['sedan','Mercedes-Benz S-Class','Signature sedan','1–3 passengers','1 ski bag'],['minivan','Mercedes-Benz V-Class','Signature minivan','Up to 5 passengers','Up to 3 ski bags'],['sprinter','Mercedes-Benz Sprinter VIP','Signature group','8–15 passengers','Up to 15 ski bags']],
- std:[['sedan','Comfort sedan','Comfort, 2020–2024','1–3 passengers','1 ski bag'],['minivan','Comfort minivan','Comfort, 2020–2024','4–6 passengers','Up to 5 ski bags'],['sprinter','Comfort Sprinter','Comfort, 2020–2024','8–15 passengers','Up to 15 ski bags']]};
-const DRAW={sedan:'sedan',minivan:'van',sprinter:'bus'};
-const routes=S.routes||{};let rk=S.route||Object.keys(routes)[0];let tier='vip';
+ std:[['sedan','Comfort sedan','Comfort, 2020–2024','1–3 passengers','1 ski bag'],['minivan','Comfort minivan Vito','Comfort, 2020–2024','4–6 passengers','Up to 5 ski bags'],['minivanv','Comfort minivan V-Class','Comfort, 2020–2024','4–6 passengers','Up to 5 ski bags'],['sprinter','Comfort Sprinter','Comfort, 2020–2024','8–15 passengers','Up to 15 ski bags']]};
+const DRAW={sedan:'sedan',minivan:'van',minivanv:'van',sprinter:'bus'};
+const routes=S.routes||{};
+// Price overrides (single place to change fares)
+const PRICE_FIX={'tbilisi-airport-to-gudauri':{std:{sedan:180,minivan:300,minivanv:330}}};
+for(const k in PRICE_FIX)if(routes[k])for(const t in PRICE_FIX[k])Object.assign(routes[k][t],PRICE_FIX[k][t]);let rk=S.route||Object.keys(routes)[0];let tier='vip';
 
 const carsEl=document.getElementById('cars');
 function renderCars(){
@@ -25,7 +28,7 @@ function renderCars(){
  const r=routes[rk];
  document.querySelectorAll('.tabs button[data-tier]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tier===tier));
  const lab=document.getElementById('fleetRoute');if(lab)lab.textContent=r.from+' → '+r.to;
- carsEl.innerHTML=MODELS[tier].map(m=>{const f=r[tier][m[0]];return `<article class="car card"><div class="ph">${car(DRAW[m[0]],tier==='vip')}<img src="${photo(tier+'-'+m[0])}" alt="${esc(m[1])} for a private transfer from ${esc(r.from)} to ${esc(r.to)}" loading="lazy" onerror="this.remove()"></div><h3>${esc(m[1])}</h3><div class="ty">Vehicle type: <b>${esc(m[2])}</b></div><ul><li>${esc(m[3])}</li><li>${esc(m[4])}</li></ul><div class="ft"><div class="pr">$${f} <small>per car</small></div><button class="btn" data-car="${esc(m[1])}" data-t="${tier}" data-c="${m[0]}">Book now</button></div></article>`}).join('');
+ carsEl.innerHTML=MODELS[tier].filter(m=>r[tier][m[0]]!=null).map(m=>{const f=r[tier][m[0]];return `<article class="car card"><div class="ph">${car(DRAW[m[0]],tier==='vip')}<img src="${photo(tier+'-'+m[0])}" alt="${esc(m[1])} for a private transfer from ${esc(r.from)} to ${esc(r.to)}" loading="lazy" onerror="this.remove()"></div><h3>${esc(m[1])}</h3><div class="ty">Vehicle type: <b>${esc(m[2])}</b></div><ul><li>${esc(m[3])}</li><li>${esc(m[4])}</li></ul><div class="ft"><div class="pr">$${f} <small>per car</small></div><button class="btn" data-car="${esc(m[1])}" data-t="${tier}" data-c="${m[0]}">Book now</button></div></article>`}).join('');
 }
 document.querySelectorAll('.tabs button[data-tier]').forEach(b=>b.addEventListener('click',()=>{tier=b.dataset.tier;renderCars()}));
 const rsel=document.getElementById('routeSel');
@@ -51,7 +54,7 @@ if(host){
  const $=id=>document.getElementById(id),qb=$('qb'),fF=$('fFrom'),fT=$('fTo'),fC=$('fCar');
  const st=START[S.route]||['tbs','gud'];fF.value=st[0];fT.value=st[1];
  const rkey=()=>PAIR[[fF.value,fT.value].sort().join('|')]||'request';
- const fillCar=()=>{const k=rkey(),r=routes[k];const keep=fC.value;fC.innerHTML=['std','vip'].map(t=>`<optgroup label="${t==='vip'?'Signature':'Comfort'}">`+(r?MODELS[t].slice().sort((a,b)=>r[t][a[0]]-r[t][b[0]]):MODELS[t]).map(m=>`<option value="${t}|${m[0]}">${esc(m[1])}${r?' – $'+r[t][m[0]]:''}</option>`).join('')+'</optgroup>').join('');if([...fC.options].some(o=>o.value===keep))fC.value=keep;upd()};
+ const fillCar=()=>{const k=rkey(),r=routes[k];const keep=fC.value;fC.innerHTML=['std','vip'].map(t=>`<optgroup label="${t==='vip'?'Signature':'Comfort'}">`+(r?MODELS[t].filter(m=>r[t][m[0]]!=null).sort((a,b)=>r[t][a[0]]-r[t][b[0]]):MODELS[t]).map(m=>`<option value="${t}|${m[0]}">${esc(m[1])}${r?' – $'+r[t][m[0]]:''}</option>`).join('')+'</optgroup>').join('');if([...fC.options].some(o=>o.value===keep))fC.value=keep;upd()};
  const upd=()=>{const k=rkey(),r=routes[k],rt=qb.classList.contains('rt');$('bnote').hidden=k!=='border';const [t,c]=fC.value.split('|');let h;
   if(fF.value===fT.value)h='Choose two different places.';
   else if(r){const p=r[t][c];h=rt?`Round trip <b>$${Math.round(p*2*.9).toLocaleString('en')}</b> <s>$${(p*2).toLocaleString('en')}</s> per car`:`One way <b>$${p}</b> per car`}
