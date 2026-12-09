@@ -1,5 +1,7 @@
 {
 const S=window.SITE||{};
+const RU=(document.documentElement.lang||'').indexOf('ru')===0;
+const L=RU?{"vt": "Класс:", "pc": "за машину", "bn": "Заказать", "alt1": " для индивидуального трансфера: ", "alt2": " – ", "bt": "Заказать трансфер", "tt": "Тип поездки", "ow": "В одну сторону", "rt": "Туда и обратно −10%", "fr": "Откуда", "to": "Куда", "sw": "Поменять местами", "bnote": "Маршрут через границу, КПП Верхний Ларс.", "how": "Как это работает", "dd": "Дата выезда", "pt": "Время подачи", "rd": "Дата обратно", "rtt": "Время обратно", "car": "Машина", "pax": "Пассажиры", "addr": "Отель или адрес", "ph": "Название отеля, номер рейса", "req": "Узнать фиксированную цену", "sig": "Премиум", "com": "Комфорт", "diff": "Выберите два разных места.", "rtw": "Туда и обратно", "oww": "В одну сторону", "fxb": "Цена по запросу, подтвердим за несколько минут", "fx": "Цена по запросу", "ready": "Заявка готова.", "send": "Отправьте её в WhatsApp", "conf": "– и мы подтвердим фиксированную цену."}:{"vt": "Vehicle type:", "pc": "per car", "bn": "Book now", "alt1": " for a private transfer from ", "alt2": " to ", "bt": "Book your transfer", "tt": "Trip type", "ow": "One way", "rt": "Round trip −10%", "fr": "From", "to": "To", "sw": "Swap from and to", "bnote": "Cross-border route via Upper Lars.", "how": "How it works", "dd": "Departure date", "pt": "Pickup time", "rd": "Return date", "rtt": "Return time", "car": "Car", "pax": "Passengers", "addr": "Hotel or address", "ph": "Hotel name, flight number", "req": "Request my fixed fare", "sig": "Signature", "com": "Comfort", "diff": "Choose two different places.", "rtw": "Round trip", "oww": "One way", "fxb": "Fixed fare on request, confirmed within minutes", "fx": "Fixed fare on request", "ready": "Your request is ready.", "send": "Send it on WhatsApp", "conf": "and we confirm your fixed fare."};
 const WA='https://wa.me/995511454434';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uid=0;
@@ -16,6 +18,7 @@ const photo=k=>k==='std-minivanv'?'/img/fleet/mercedes-v-class-comfort.jpg':CDN+
 const MODELS={
  vip:[['sedan','Mercedes-Benz S-Class','Signature sedan','1–3 passengers','1 ski bag'],['minivan','Mercedes-Benz V-Class','Signature minivan','Up to 5 passengers','Up to 3 ski bags'],['sprinter','Mercedes-Benz Sprinter VIP','Signature group','8–15 passengers','Up to 15 ski bags']],
  std:[['sedan','Comfort sedan','Comfort, 2020–2024','1–3 passengers','1 ski bag'],['minivan','Comfort minivan Vito','Comfort, 2020–2024','4–6 passengers','Up to 5 ski bags'],['minivanv','Comfort minivan V-Class','Comfort, 2020–2024','4–6 passengers','Up to 5 ski bags'],['sprinter','Comfort Sprinter','Comfort, 2020–2024','8–15 passengers','Up to 15 ski bags']]};
+if(RU){MODELS.vip=[['sedan','Mercedes-Benz S-Class','Премиум седан','1–3 пассажира','1 лыжный чехол'],['minivan','Mercedes-Benz V-Class','Премиум минивэн','До 5 пассажиров','До 3 лыжных чехлов'],['sprinter','Mercedes-Benz Sprinter VIP','Премиум для групп','8–15 пассажиров','До 15 лыжных чехлов']];MODELS.std=[['sedan','Седан комфорт','Комфорт, 2020–2024','1–3 пассажира','1 лыжный чехол'],['minivan','Минивэн комфорт Vito','Комфорт, 2020–2024','4–6 пассажиров','До 5 лыжных чехлов'],['minivanv','Минивэн комфорт V-Class','Комфорт, 2020–2024','4–6 пассажиров','До 5 лыжных чехлов'],['sprinter','Sprinter комфорт','Комфорт, 2020–2024','8–15 пассажиров','До 15 лыжных чехлов']];}
 const DRAW={sedan:'sedan',minivan:'van',minivanv:'van',sprinter:'bus'};
 const routes=S.routes||{};
 // Price overrides (single place to change fares)
@@ -28,37 +31,37 @@ function renderCars(){
  const r=routes[rk];
  document.querySelectorAll('.tabs button[data-tier]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tier===tier));
  const lab=document.getElementById('fleetRoute');if(lab)lab.textContent=r.from+' → '+r.to;
- carsEl.innerHTML=MODELS[tier].filter(m=>r[tier][m[0]]!=null).map(m=>{const f=r[tier][m[0]];return `<article class="car card"><div class="ph">${car(DRAW[m[0]],tier==='vip')}<img src="${photo(tier+'-'+m[0])}" alt="${esc(m[1])} for a private transfer from ${esc(r.from)} to ${esc(r.to)}" loading="lazy" onerror="this.remove()"></div><h3>${esc(m[1])}</h3><div class="ty">Vehicle type: <b>${esc(m[2])}</b></div><ul><li>${esc(m[3])}</li><li>${esc(m[4])}</li></ul><div class="ft"><div class="pr">$${f} <small>per car</small></div><button class="btn" data-car="${esc(m[1])}" data-t="${tier}" data-c="${m[0]}">Book now</button></div></article>`}).join('');
+ carsEl.innerHTML=MODELS[tier].filter(m=>r[tier][m[0]]!=null).map(m=>{const f=r[tier][m[0]];return `<article class="car card"><div class="ph">${car(DRAW[m[0]],tier==='vip')}<img src="${photo(tier+'-'+m[0])}" alt="${esc(m[1])}${L.alt1}${esc(r.from)}${L.alt2}${esc(r.to)}" loading="lazy" onerror="this.remove()"></div><h3>${esc(m[1])}</h3><div class="ty">${L.vt} <b>${esc(m[2])}</b></div><ul><li>${esc(m[3])}</li><li>${esc(m[4])}</li></ul><div class="ft"><div class="pr">$${f} <small>${L.pc}</small></div><button class="btn" data-car="${esc(m[1])}" data-t="${tier}" data-c="${m[0]}">${L.bn}</button></div></article>`}).join('');
 }
 document.querySelectorAll('.tabs button[data-tier]').forEach(b=>b.addEventListener('click',()=>{tier=b.dataset.tier;renderCars()}));
 const rsel=document.getElementById('routeSel');
 if(rsel){rsel.innerHTML=Object.entries(routes).map(([k,r])=>`<option value="${k}">${esc(r.from)} → ${esc(r.to)}</option>`).join('');rsel.value=rk;rsel.addEventListener('change',()=>{rk=rsel.value;renderCars();const st=START[rk];if(st&&window.bookRoute){const f=document.getElementById('fFrom'),t=document.getElementById('fTo');f.value=st[0];t.value=st[1];f.dispatchEvent(new Event('change'))}})}
 
 const host=document.getElementById('book');
-const PL={tbs:'Tbilisi Airport (TBS)',tbc:'Tbilisi city',kut:'Kutaisi Airport (KUT)',gud:'Gudauri',bak:'Bakuriani',vla:'Vladikavkaz, Russia',lar:'Upper Lars border'};
+const PL=RU?{tbs:'Аэропорт Тбилиси (TBS)',tbc:'Тбилиси, город',kut:'Аэропорт Кутаиси (KUT)',gud:'Гудаури',bak:'Бакуриани',vla:'Владикавказ, Россия',lar:'Граница Верхний Ларс'}:{tbs:'Tbilisi Airport (TBS)',tbc:'Tbilisi city',kut:'Kutaisi Airport (KUT)',gud:'Gudauri',bak:'Bakuriani',vla:'Vladikavkaz, Russia',lar:'Upper Lars border'};
 const PAIR={'gud|tbs':'tbilisi-airport-to-gudauri','gud|tbc':'tbilisi-airport-to-gudauri','gud|kut':'kutaisi-airport-to-gudauri','bak|tbs':'tbilisi-to-bakuriani','bak|tbc':'tbilisi-to-bakuriani','gud|vla':'border','tbs|vla':'border','tbc|vla':'border','gud|lar':'border'};
 const START={'tbilisi-airport-to-gudauri':['tbs','gud'],'kutaisi-airport-to-gudauri':['kut','gud'],'tbilisi-to-bakuriani':['tbs','bak']};
 if(host){
  const opts=Object.entries(PL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
- host.innerHTML=`<div class="qb card" id="qb"><h2>Book your transfer</h2>
- <div class="seg" role="radiogroup" aria-label="Trip type"><button type="button" aria-pressed="true" data-m="ow">One way</button><button type="button" aria-pressed="false" data-m="rt">Round trip −10%</button></div>
+ host.innerHTML=`<div class="qb card" id="qb"><h2>${L.bt}</h2>
+ <div class="seg" role="radiogroup" aria-label="${L.tt}"><button type="button" aria-pressed="true" data-m="ow">${L.ow}</button><button type="button" aria-pressed="false" data-m="rt">${L.rt}</button></div>
  <form id="f" novalidate>
-  <div class="full odp"><label>From<select id="fFrom">${opts}</select></label><button type="button" class="swap" id="swap" aria-label="Swap from and to">⇄</button><label>To<select id="fTo">${opts}</select></label></div>
-  <div class="full bnote" id="bnote" hidden>Cross-border route via Upper Lars. <a href="#border">How it works</a></div>
-  <label>Departure date<input type="date" id="fDate"></label><label>Pickup time<input type="time" id="fTime"></label>
-  <label class="rt-only">Return date<input type="date" id="fRet"></label><label class="rt-only">Return time<input type="time" id="fRetT"></label>
-  <label>Car<select id="fCar"></select></label><label>Passengers<input type="number" id="fPax" min="1" max="15" value="2"></label>
-  <label class="full">Hotel or address<input id="fAddr" placeholder="Hotel name, flight number"></label>
+  <div class="full odp"><label>${L.fr}<select id="fFrom">${opts}</select></label><button type="button" class="swap" id="swap" aria-label="${L.sw}">⇄</button><label>${L.to}<select id="fTo">${opts}</select></label></div>
+  <div class="full bnote" id="bnote" hidden>${L.bnote} <a href="#border">${L.how}</a></div>
+  <label>${L.dd}<input type="date" id="fDate"></label><label>${L.pt}<input type="time" id="fTime"></label>
+  <label class="rt-only">${L.rd}<input type="date" id="fRet"></label><label class="rt-only">${L.rtt}<input type="time" id="fRetT"></label>
+  <label>${L.car}<select id="fCar"></select></label><label>${L.pax}<input type="number" id="fPax" min="1" max="15" value="2"></label>
+  <label class="full">${L.addr}<input id="fAddr" placeholder="${L.ph}"></label>
   <div class="full total" id="total"></div>
-  <button class="btn full" type="submit">Request my fixed fare</button><div id="sent" class="full" role="status"></div></form></div>`;
+  <button class="btn full" type="submit">${L.req}</button><div id="sent" class="full" role="status"></div></form></div>`;
  const $=id=>document.getElementById(id),qb=$('qb'),fF=$('fFrom'),fT=$('fTo'),fC=$('fCar');
  const st=START[S.route]||['tbs','gud'];fF.value=st[0];fT.value=st[1];
  const rkey=()=>PAIR[[fF.value,fT.value].sort().join('|')]||'request';
- const fillCar=()=>{const k=rkey(),r=routes[k];const keep=fC.value;fC.innerHTML=['std','vip'].map(t=>`<optgroup label="${t==='vip'?'Signature':'Comfort'}">`+(r?MODELS[t].filter(m=>r[t][m[0]]!=null).sort((a,b)=>r[t][a[0]]-r[t][b[0]]):MODELS[t]).map(m=>`<option value="${t}|${m[0]}">${esc(m[1])}${r?' – $'+r[t][m[0]]:''}</option>`).join('')+'</optgroup>').join('');if([...fC.options].some(o=>o.value===keep))fC.value=keep;upd()};
+ const fillCar=()=>{const k=rkey(),r=routes[k];const keep=fC.value;fC.innerHTML=['std','vip'].map(t=>`<optgroup label="${t==='vip'?L.sig:L.com}">`+(r?MODELS[t].filter(m=>r[t][m[0]]!=null).sort((a,b)=>r[t][a[0]]-r[t][b[0]]):MODELS[t]).map(m=>`<option value="${t}|${m[0]}">${esc(m[1])}${r?' – $'+r[t][m[0]]:''}</option>`).join('')+'</optgroup>').join('');if([...fC.options].some(o=>o.value===keep))fC.value=keep;upd()};
  const upd=()=>{const k=rkey(),r=routes[k],rt=qb.classList.contains('rt');$('bnote').hidden=k!=='border';const [t,c]=fC.value.split('|');let h;
-  if(fF.value===fT.value)h='Choose two different places.';
-  else if(r){const p=r[t][c];h=rt?`Round trip <b>$${Math.round(p*2*.9).toLocaleString('en')}</b> <s>$${(p*2).toLocaleString('en')}</s> per car`:`One way <b>$${p}</b> per car`}
-  else h=k==='border'?'Fixed fare on request, confirmed within minutes':'Fixed fare on request';
+  if(fF.value===fT.value)h=L.diff;
+  else if(r){const p=r[t][c];h=rt?`${L.rtw} <b>$${Math.round(p*2*.9).toLocaleString('en')}</b> <s>$${(p*2).toLocaleString('en')}</s> ${L.pc}`:`${L.oww} <b>$${p}</b> ${L.pc}`}
+  else h=k==='border'?L.fxb:L.fx;
   $('total').innerHTML=h};
  fF.addEventListener('change',fillCar);fT.addEventListener('change',fillCar);fC.addEventListener('change',upd);
  $('swap').addEventListener('click',()=>{const a=fF.value;fF.value=fT.value;fT.value=a;fillCar()});
@@ -70,9 +73,9 @@ if(host){
  fillCar();
  $('f').addEventListener('submit',e=>{
   e.preventDefault();const v=id=>$(id).value.trim();const rt=qb.classList.contains('rt');
-  const msg=`Hello! I would like a private transfer.\nTrip: ${rt?'Round trip (−10%)':'One way'}\nFrom: ${PL[fF.value]}\nTo: ${PL[fT.value]}\nDeparture: ${v('fDate')} ${v('fTime')}\n${rt?'Return: '+v('fRet')+' '+v('fRetT')+'\n':''}Car: ${fC.options[fC.selectedIndex].text}\nPassengers: ${v('fPax')}\nHotel / address: ${v('fAddr')}`;
+  const msg=RU?`Здравствуйте! Хочу заказать индивидуальный трансфер.\nПоездка: ${rt?'Туда и обратно (−10%)':'В одну сторону'}\nОткуда: ${PL[fF.value]}\nКуда: ${PL[fT.value]}\nВыезд: ${v('fDate')} ${v('fTime')}\n${rt?'Обратно: '+v('fRet')+' '+v('fRetT')+'\n':''}Машина: ${fC.options[fC.selectedIndex].text}\nПассажиры: ${v('fPax')}\nОтель / адрес: ${v('fAddr')}`:`Hello! I would like a private transfer.\nTrip: ${rt?'Round trip (−10%)':'One way'}\nFrom: ${PL[fF.value]}\nTo: ${PL[fT.value]}\nDeparture: ${v('fDate')} ${v('fTime')}\n${rt?'Return: '+v('fRet')+' '+v('fRetT')+'\n':''}Car: ${fC.options[fC.selectedIndex].text}\nPassengers: ${v('fPax')}\nHotel / address: ${v('fAddr')}`;
   const s=$('sent');s.style.display='block';
-  s.innerHTML=`Your request is ready. <a href="${WA}?text=${encodeURIComponent(msg)}">Send it on WhatsApp</a> and we confirm your fixed fare.`;
+  s.innerHTML=`${L.ready} <a href="${WA}?text=${encodeURIComponent(msg)}">${L.send}</a> ${L.conf}`;
  });
 }
 document.querySelectorAll('[data-book]').forEach(b=>b.addEventListener('click',e=>{if(!window.bookRoute)return;e.preventDefault();const [a,c,rt]=b.dataset.book.split(',');window.bookRoute(a,c,rt==='rt')}));
