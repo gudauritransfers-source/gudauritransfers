@@ -40,7 +40,7 @@ if(rsel){rsel.innerHTML=Object.entries(routes).map(([k,r])=>`<option value="${k}
 const host=document.getElementById('book');
 const PL=RU?{tbs:'Аэропорт Тбилиси (TBS)',tbc:'Тбилиси, город',kut:'Аэропорт Кутаиси (KUT)',gud:'Гудаури',bak:'Бакуриани',vla:'Владикавказ, Россия',lar:'Граница Верхний Ларс'}:{tbs:'Tbilisi Airport (TBS)',tbc:'Tbilisi city',kut:'Kutaisi Airport (KUT)',gud:'Gudauri',bak:'Bakuriani',vla:'Vladikavkaz, Russia',lar:'Upper Lars border'};
 const PAIR={'gud|tbs':'tbilisi-airport-to-gudauri','gud|tbc':'tbilisi-airport-to-gudauri','gud|kut':'kutaisi-airport-to-gudauri','bak|tbs':'tbilisi-to-bakuriani','bak|tbc':'tbilisi-to-bakuriani','gud|vla':'border','tbs|vla':'border','tbc|vla':'border','gud|lar':'border'};
-const START={'tbilisi-airport-to-gudauri':['tbs','gud'],'kutaisi-airport-to-gudauri':['kut','gud'],'tbilisi-to-bakuriani':['tbs','bak']};
+const START={'tbilisi-to-gudauri':['tbc','gud'],'tbilisi-airport-to-gudauri':['tbs','gud'],'kutaisi-airport-to-gudauri':['kut','gud'],'tbilisi-to-bakuriani':['tbs','bak']};
 if(host){
  const opts=Object.entries(PL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
  host.innerHTML=`<div class="qb card" id="qb"><h2>${L.bt}</h2>
